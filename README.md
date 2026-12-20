@@ -24,7 +24,7 @@ People born on 29 February have their birthday counted on 28 February in non-lea
 
 ## Getting Started
 
-You need [Node.js](https://nodejs.org/) 22 or later.
+You need [Node.js](https://nodejs.org/) 26.
 
 1. Clone the repository and open it:
 

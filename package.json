@@ -19,5 +19,8 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3"
   },
-  "author": "Mukesh Sharma (https://mukesh-sharma.vercel.app/)"
+  "author": "Mukesh Sharma (https://mukesh-sharma.vercel.app/)",
+  "engines": {
+    "node": "26.x"
+  }
 }
