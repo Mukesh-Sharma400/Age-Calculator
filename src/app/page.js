@@ -1,343 +1,215 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import styled from "styled-components";
-import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
+import { calculateAge, getToday, parseBirthDate } from "@/lib/age.mjs";
+import ResultPanel from "./result-panel";
+
+const FIELDS = [
+  { name: "day", label: "Day", placeholder: "DD", maxLength: 2, autoComplete: "bday-day" },
+  { name: "month", label: "Month", placeholder: "MM", maxLength: 2, autoComplete: "bday-month" },
+  { name: "year", label: "Year", placeholder: "YYYY", maxLength: 4, autoComplete: "bday-year" },
+];
 
 export default function Home() {
-  const [day, setDay] = useState("");
-  const [month, setMonth] = useState("");
-  const [year, setYear] = useState("");
-  const [age, setAge] = useState({ years: 0, months: 0, days: 0 });
-  const [dayError, setDayError] = useState("");
-  const [monthError, setMonthError] = useState("");
-  const [yearError, setYearError] = useState("");
+  const [values, setValues] = useState({ day: "", month: "", year: "" });
+  const [errors, setErrors] = useState({});
+  const [age, setAge] = useState(null);
+  const inputs = useRef({});
+  const panel = useRef(null);
 
-  const handleDayChange = (e) => {
-    setDay(e.target.value);
+  const handleChange = ({ target: { name, value } }) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: undefined }));
+    setAge(null);
   };
 
-  const handleMonthChange = (e) => {
-    setMonth(e.target.value);
-  };
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const today = getToday();
+    const result = parseBirthDate(values, today);
 
-  const handleYearChange = (e) => {
-    setYear(e.target.value);
-  };
+    setErrors(result.errors);
+    setAge(result.date ? calculateAge(result.date, today) : null);
 
-  const calculateAge = () => {
-    setDayError("");
-    setMonthError("");
-    setYearError("");
-
-    if (!year) {
-      setYearError("Year is required");
-    }
-    if (!month) {
-      setMonthError("Month is required");
-    }
-    if (!day) {
-      setDayError("Day is required");
-    }
-
-    if (year && month && day) {
-      if (year > new Date().getFullYear()) {
-        setYearError("Must be a valid year");
-      } else if (month > 12) {
-        setMonthError("Must be a valid month");
-      } else if (
-        day > 31 ||
-        (day > 30 && [4, 6, 9, 11].includes(parseInt(month, 10))) ||
-        (day > 29 && parseInt(month, 10) === 2)
-      ) {
-        setDayError("Must be a valid day");
-      } else {
-        setDayError("");
-        setMonthError("");
-        setYearError("");
-
-        const birthDate = new Date(year, month - 1, day);
-        const currentDate = new Date();
-
-        const ageInMilliseconds = currentDate - birthDate;
-        const ageInYears = Math.floor(
-          ageInMilliseconds / (365.25 * 24 * 60 * 60 * 1000)
-        );
-        const ageInMonths = Math.floor(ageInYears * 12);
-        const ageInDays = Math.floor(ageInMilliseconds / (24 * 60 * 60 * 1000));
-
-        let years = ageInYears;
-        let months = ageInMonths - ageInYears * 12;
-        let days = ageInDays - ageInYears * 365 - months * 30;
-
-        if (days > 30) {
-          months += Math.floor(days / 30);
-          days = days % 30;
-        }
-        if (months > 12) {
-          years += Math.floor(months / 12);
-          months = months % 12;
-        }
-
-        setAge({
-          years,
-          months,
-          days,
-        });
-      }
-    }
+    const firstInvalid = FIELDS.find(({ name }) => result.errors[name]);
+    if (firstInvalid) inputs.current[firstInvalid.name].focus();
+    else panel.current.scrollIntoView({ block: "nearest" });
   };
 
   return (
-    <DisplayWrapper>
-      <FormWrapper>
-        <InputDataWrapper>
-          <ColWrapper>
-            <Label error={dayError}>Day</Label>
-            <DateContainer error={dayError}>
-              <Input value={day} onChange={handleDayChange} />
-            </DateContainer>
-            <ErrorMessage>{dayError}</ErrorMessage>
-          </ColWrapper>
-          <ColWrapper>
-            <Label error={monthError}>Month</Label>
-            <DateContainer error={monthError}>
-              <Input value={month} onChange={handleMonthChange} />
-            </DateContainer>
-            <ErrorMessage>{monthError}</ErrorMessage>
-          </ColWrapper>
-          <ColWrapper>
-            <Label error={yearError}>Year</Label>
-            <DateContainer error={yearError}>
-              <Input value={year} onChange={handleYearChange} />
-            </DateContainer>
-            <ErrorMessage>{yearError}</ErrorMessage>
-          </ColWrapper>
-        </InputDataWrapper>
-        <DividerWrapper>
-          <Divider />
-          <CalculateBtn onClick={calculateAge}>
-            <ArrowDownIcon />
-          </CalculateBtn>
-        </DividerWrapper>
-        <OutputDataWrapper>
-          <OutputRow>
-            <OutputNum>{age.years ? age.years : "--"}</OutputNum>
-            <OutputText>years</OutputText>
-          </OutputRow>
-          <OutputRow>
-            <OutputNum>{age.months ? age.months : "--"}</OutputNum>
-            <OutputText>months</OutputText>
-          </OutputRow>
-          <OutputRow>
-            <OutputNum>{age.days ? age.days : "--"}</OutputNum>
-            <OutputText>days</OutputText>
-          </OutputRow>
-        </OutputDataWrapper>
-      </FormWrapper>
-    </DisplayWrapper>
+    <Page>
+      <Main>
+        <Form onSubmit={handleSubmit} noValidate>
+          <Title>Age Calculator</Title>
+          <Intro>Your exact age today, down to the day.</Intro>
+          <Fields role="group" aria-label="Date of birth">
+            {FIELDS.map(({ name, label, ...inputProps }) => (
+              <div key={name}>
+                <Label htmlFor={name} $error={errors[name]}>
+                  {label}
+                </Label>
+                <Input
+                  {...inputProps}
+                  id={name}
+                  name={name}
+                  ref={(el) => {
+                    inputs.current[name] = el;
+                  }}
+                  type="text"
+                  inputMode="numeric"
+                  value={values[name]}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors[name])}
+                  aria-describedby={`${name}-error`}
+                  $error={errors[name]}
+                />
+                <ErrorMessage id={`${name}-error`}>{errors[name]}</ErrorMessage>
+              </div>
+            ))}
+          </Fields>
+          <CalculateButton type="submit">Calculate age</CalculateButton>
+        </Form>
+        <ResultPanel age={age} ref={panel} />
+      </Main>
+      <Footer>
+        Made by <a href="https://mukesh-sharma.vercel.app/">Mukesh Sharma</a>
+      </Footer>
+    </Page>
   );
 }
 
-const DisplayWrapper = styled.div`
-  width: 100%;
-  height: 97vh;
-  background: #f0f0f0;
-  position: relative;
-`;
-
-const FormWrapper = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) !important;
-  border-radius: 20px 20px 100px 20px;
-  width: 450px;
-  padding: 2rem;
-  background: #ffffff;
-  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+const Page = styled.div`
+  min-height: 100dvh;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
-  align-items: start;
-  @media (max-width: 426px) {
-    width: 350px;
-    padding: 1rem;
-  }
-  @media (max-width: 376px) {
-    width: 310px;
-  }
-  @media (max-width: 321px) {
-    width: 270px;
-  }
-`;
-
-const InputDataWrapper = styled.div`
-  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  background: #ffffff;
-  @media (max-width: 376px) {
-    gap: 0.5rem;
-  }
+  gap: 1.5rem;
 `;
 
-const ColWrapper = styled.div`
-  background: #ffffff;
-`;
-
-const Label = styled.p`
-  margin: 0;
-  background: #ffffff;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: ${(props) => (props.error ? "red" : "black")};
-  @media (max-width: 376px) {
-    font-size: 9px;
-  }
-  @media (max-width: 321px) {
-    font-size: 8px;
-  }
-`;
-
-const DateContainer = styled.div`
-  border: 1.3px solid ${(props) => (props.error ? "red" : "lightgrey")};
-  background: #ffffff;
-  width: 85px;
-  border-radius: 5px;
-  padding: 10px 10px 10px 13px;
-  margin: 5px 0;
-  @media (max-width: 426px) {
-    width: 81.5px;
-  }
-  @media (max-width: 376px) {
-    width: 74px;
-  }
-  @media (max-width: 321px) {
-    width: 60px;
-  }
-`;
-
-const Input = styled.textarea`
-  margin: 0;
-  padding: 0;
-  background: #ffffff;
-  font-size: 20px;
-  font-weight: bold;
-  resize: none;
-  border: none;
-  outline: none;
+const Main = styled.main`
   width: 100%;
-  height: 24px;
+  max-width: 980px;
+  padding: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  border-radius: 32px 32px 112px 32px;
+  background: var(--card);
+  @media (max-width: 800px) {
+    max-width: 560px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (max-width: 480px) {
+    padding: 0.5rem;
+    border-radius: 28px 28px 80px 28px;
+  }
+`;
+
+const Form = styled.form`
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  @media (max-width: 800px) {
+    padding: 1.75rem;
+  }
+  @media (max-width: 480px) {
+    padding: 1.25rem 0.75rem 1.5rem;
+  }
+`;
+
+const Title = styled.h1`
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  font-weight: 800;
+  font-stretch: 110%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+`;
+
+const Intro = styled.p`
+  margin: 0.75rem 0 2rem;
+  color: var(--muted);
+  line-height: 1.5;
+  @media (max-width: 480px) {
+    margin-bottom: 1.25rem;
+  }
+`;
+
+const Fields = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 0.75rem;
+`;
+
+const Label = styled.label`
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: ${({ $error }) => ($error ? "var(--error)" : "var(--text)")};
+`;
+
+const Input = styled.input`
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin: 6px 0;
+  padding: 0 12px;
+  border: 1.5px solid
+    ${({ $error }) => ($error ? "var(--error)" : "var(--border)")};
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  &::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+    opacity: 1;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
 `;
 
 const ErrorMessage = styled.p`
   margin: 0;
-  color: red;
-  background: #ffffff;
-  font-size: 10px;
-  font-style: italic;
-  min-height: 15px;
-  @media (max-width: 376px) {
-    font-size: 9px;
-    min-height: 14px;
-  }
-  @media (max-width: 321px) {
-    font-size: 8px;
-    min-height: 13px;
-  }
+  min-height: 2.5em;
+  color: var(--error);
+  font-size: 0.8125rem;
+  line-height: 1.25;
 `;
 
-const DividerWrapper = styled.div`
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  width: 100%;
-  @media (max-width: 426px) {
-    position: relative;
-    margin: 40px auto;
-  }
-`;
-
-const Divider = styled.hr`
-  height: 100%;
-  width: 100%;
-`;
-
-const CalculateBtn = styled.button`
-  outline: none;
-  border: none;
+const CalculateButton = styled.button`
+  height: 56px;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 10px 10px 28px 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  padding: 0;
-  @media (max-width: 426px) {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+  transition: background 0.15s;
+  &:hover {
+    background: var(--accent-hover);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
   }
 `;
 
-const ArrowDownIcon = styled(ArrowDownwardRoundedIcon)`
-  color: #ffffff;
-  background-color: #844dff;
-  border-radius: 50%;
-  width: 40px !important;
-  height: 40px !important;
-  padding: 10px;
-  @media (max-width: 376px) {
-    width: 35px !important;
-    height: 35px !important;
-  }
-`;
-
-const OutputDataWrapper = styled.div`
-  background: #ffffff;
-`;
-
-const OutputRow = styled.div`
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-`;
-
-const OutputNum = styled.p`
-  margin: 0;
-  background: #ffffff;
-  color: #844dff;
-  font-size: 60px;
-  font-weight: bold;
-  font-style: italic;
-  @media (max-width: 426px) {
-    font-size: 55px;
-  }
-  @media (max-width: 376px) {
-    font-size: 50px;
-  }
-  @media (max-width: 321px) {
-    font-size: 45px;
-  }
-`;
-
-const OutputText = styled.p`
-  margin: 0;
-  background: #ffffff;
-  font-size: 60px;
-  font-weight: bold;
-  font-style: italic;
-  @media (max-width: 426px) {
-    font-size: 55px;
-  }
-  @media (max-width: 376px) {
-    font-size: 50px;
-  }
-  @media (max-width: 321px) {
-    font-size: 45px;
+const Footer = styled.footer`
+  color: var(--muted);
+  font-size: 0.875rem;
+  a {
+    color: var(--text);
   }
 `;

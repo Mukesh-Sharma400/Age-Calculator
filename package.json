@@ -6,20 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "test": "node --test"
   },
   "dependencies": {
-    "@emotion/react": "^11.11.1",
-    "@emotion/styled": "^11.11.0",
-    "@mui/icons-material": "^5.14.15",
-    "@mui/material": "^5.14.15",
-    "next": "14.0.0",
-    "react": "^18",
-    "react-dom": "^18",
-    "styled-components": "^6.1.0"
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
-    "eslint": "^8",
-    "eslint-config-next": "14.0.0"
-  }
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3"
+  },
+  "author": "Mukesh Sharma (https://mukesh-sharma.vercel.app/)"
 }

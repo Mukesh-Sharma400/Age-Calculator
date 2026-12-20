@@ -4,41 +4,56 @@
 
 ## Description
 
-The Age Calculator App is a sleek and efficient application, leveraging the power of Next.js, Material UI, and Styled Components. This cutting-edge app offers users a seamless experience, allowing them to calculate a person's age effortlessly based on their birth-date. With its clean and intuitive interface, the Age Calculator App simplifies the age calculation process, making it an excellent choice for users of all age groups. Whether you're determining your own age or that of someone else, this app ensures swift and precise age calculations while maintaining a contemporary and user-friendly design.
+Enter a date of birth and see the exact age in years, months and days. Ages are worked out on the calendar, so leap years and months of different lengths are counted correctly.
 
 ## Features
 
-- Calculate age based on a person's birth-date effortlessly.
-- Customize date format and calculate age in years, months, or days.
-- User-friendly interface for intuitive age calculations.
-- Supports calculating the age of individuals of all ages, from newborns to senior citizens.
-- Precise and accurate age calculation results.
-- Modern design with a responsive layout for a seamless experience on various devices, ensuring you can calculate age conveniently on both your mobile device and desktop.
+- Exact age in years, months and days.
+- Progress through the current year of life, with the date of the next birthday.
+- Weekday of birth, plus total weeks and days lived.
+- Clear messages for missing, impossible and future dates.
+- Keyboard and screen reader friendly: press Enter to calculate.
+- Responsive layout, with light and dark themes that follow your system setting.
+
+People born on 29 February have their birthday counted on 28 February in non-leap years. Birth years from 1900 onwards are accepted.
 
 ## Technologies Used
 
-- [Next.js](https://nextjs.org/): A React framework for building server-rendered React applications.
-- [Material UI](https://material-ui.com/): A popular React UI framework for designing modern and responsive user interfaces.
-- [Styled Components](https://styled-components.com/): A library for styling React components with CSS-in-JS.
+- [Next.js](https://nextjs.org/): React framework.
+- [Styled Components](https://styled-components.com/): CSS-in-JS styling.
 
 ## Getting Started
 
-To run the Age Calculator App locally, follow these steps:
+You need [Node.js](https://nodejs.org/) 22 or later.
 
-1. Clone the repository to your local machine:
+1. Clone the repository and open it:
 
    ```bash
    git clone https://github.com/Mukesh-Sharma400/Age-Calculator.git
+   cd Age-Calculator
    ```
 
-2. Install all dependencies by navigating to the project's root directory and running the following command:
+2. Install the dependencies:
 
    ```bash
    npm install
    ```
 
-3. Start the project by running the following command into the project's root directory:
+3. Start the development server, then open http://localhost:3000:
 
    ```bash
-   npm start
+   npm run dev
    ```
+
+For a production build, run `npm run build` and then `npm start`.
+
+## Checks
+
+```bash
+npm test
+npm run lint
+```
+
+## Author
+
+[Mukesh Sharma](https://mukesh-sharma.vercel.app/)
